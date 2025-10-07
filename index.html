@@ -419,21 +419,21 @@
                 <div class="nav-section">
                     <div class="nav-section-title">Provider Selection</div>
                     <div class="provider-grid">
-                        <div class="provider-btn active" onclick="loadProvider('default')">
+                        <div class="provider-btn active" onclick="loadProvider('')">
                             <div class="provider-color default-color"></div>
                             Default (Care for Kids)
                         </div>
-                        <div class="provider-btn" onclick="loadProvider('abcchildcare.com')">
+                        <div class="provider-btn" onclick="loadProvider('1')">
                             <div class="provider-color abc-color"></div>
-                            ABC Childcare
+                            ABC Childcare (Provider ID: 1)
                         </div>
-                        <div class="provider-btn" onclick="loadProvider('xyzearlylearning.com')">
+                        <div class="provider-btn" onclick="loadProvider('2')">
                             <div class="provider-color xyz-color"></div>
-                            XYZ Early Learning
+                            XYZ Early Learning (Provider ID: 2)
                         </div>
-                        <div class="provider-btn" onclick="loadProvider('greengarden.com')">
+                        <div class="provider-btn" onclick="loadProvider('3')">
                             <div class="provider-color green-color"></div>
-                            Green Garden
+                            Green Garden (Provider ID: 3)
                         </div>
                     </div>
                 </div>
@@ -475,14 +475,14 @@
                     <div class="iframe-container">
                         <iframe 
                             id="calculatorFrame"
-                            src="https://white-label-demo-six.vercel.app"
+                            src=""
                             title="CCS Calculator"
                             allow="fullscreen">
                         </iframe>
                     </div>
                     
                     <div class="url-display" id="currentUrl">
-                        Current URL: https://white-label-demo-six.vercel.app
+                        Current URL: Loading...
                     </div>
                 </div>
                 
@@ -522,15 +522,13 @@
                     <div class="info-card">
                         <h4>Embed Code for Providers</h4>
                         <p>Providers can embed the calculator using this simple iframe code:</p>
-                        <div class="url-display">
-&lt;iframe 
-    src="https://white-label-demo-six.vercel.app?provider=YOUR_DOMAIN" 
-    width="100%" 
-    height="600" 
-    frameborder="0"
-    title="CCS Calculator"&gt;
-&lt;/iframe&gt;
+                        <div class="url-display" id="embedCodeDisplay">
+                            <!-- Embed code will be populated by JavaScript -->
                         </div>
+                        <p style="margin-top: 16px; color: #64748b; font-size: 0.9em;">
+                            <strong>Note:</strong> Replace <code>YOUR_PROVIDER_ID</code> with your provider ID (1, 2, or 3). 
+                            The domain protection will ensure the theme only works on authorized domains.
+                        </p>
                     </div>
                     
                     <div class="info-grid">
@@ -560,11 +558,8 @@
                     <div class="info-card">
                         <h4>Test Direct Links</h4>
                         <p>You can also test these direct links in new tabs:</p>
-                        <ul style="margin: 16px 0; padding-left: 20px;">
-                            <li style="margin: 8px 0;"><a href="https://white-label-demo-six.vercel.app" target="_blank" style="color: #2563eb; text-decoration: none;">Default Calculator</a></li>
-                            <li style="margin: 8px 0;"><a href="https://white-label-demo-six.vercel.app?provider=abcchildcare.com" target="_blank" style="color: #2563eb; text-decoration: none;">ABC Childcare</a></li>
-                            <li style="margin: 8px 0;"><a href="https://white-label-demo-six.vercel.app?provider=xyzearlylearning.com" target="_blank" style="color: #2563eb; text-decoration: none;">XYZ Early Learning</a></li>
-                            <li style="margin: 8px 0;"><a href="https://white-label-demo-six.vercel.app?provider=greengarden.com" target="_blank" style="color: #2563eb; text-decoration: none;">Green Garden</a></li>
+                        <ul style="margin: 16px 0; padding-left: 20px;" id="directLinksList">
+                            <!-- Links will be populated by JavaScript -->
                         </ul>
                     </div>
                     
@@ -583,27 +578,38 @@
     </div>
 
     <script>
-        // Provider configurations (logos and fonts will be loaded from API)
+        // Auto-detect base URL: use Vercel on GitHub Pages, localhost otherwise
+        const getBaseUrl = () => {
+            const hostname = window.location.hostname;
+            if (hostname === 'trinhcdanh.github.io') {
+                return 'https://white-label-demo-six.vercel.app';
+            }
+            return 'http://localhost:3000';
+        };
+
+        const BASE_URL = getBaseUrl();
+
+        // Provider configurations (updated to use ID-based lookup)
         const providers = {
-            'default': {
+            '': {
                 name: 'Default (Care for Kids)',
-                theme: 'Neutral Theme + Courier New',
+                theme: 'Neutral Theme + Poppins',
                 logoText: 'Care for Kids',
                 logoStyle: 'background: linear-gradient(135deg, #171717, #404040);'
             },
-            'abcchildcare.com': {
+            '1': {
                 name: 'ABC Childcare',
                 theme: 'Blue Theme + Georgia Serif',
                 logoText: 'ABC Childcare',
                 logoStyle: 'background: linear-gradient(135deg, #2563eb, #3b82f6);'
             },
-            'xyzearlylearning.com': {
+            '2': {
                 name: 'XYZ Early Learning',
                 theme: 'Red Theme + Arial Sans',
                 logoText: 'XYZ Early Learning',
                 logoStyle: 'background: linear-gradient(135deg, #dc2626, #ef4444);'
             },
-            'greengarden.com': {
+            '3': {
                 name: 'Green Garden',
                 theme: 'Green Theme + Times New Roman',
                 logoText: 'Green Garden',
@@ -611,7 +617,7 @@
             }
         };
 
-        let currentProvider = 'default';
+        let currentProvider = '';
 
         function loadProvider(provider) {
             const iframe = document.getElementById('calculatorFrame');
@@ -621,10 +627,10 @@
             const currentLogo = document.getElementById('currentProviderLogo');
             
             let url;
-            if (provider === 'default') {
-                url = 'https://white-label-demo-six.vercel.app';
+            if (provider === '') {
+                url = BASE_URL;
             } else {
-                url = `https://white-label-demo-six.vercel.app?provider=${provider}`;
+                url = `${BASE_URL}?providerId=${provider}`;
             }
             
             // Update iframe
@@ -690,11 +696,44 @@
             sidebar.classList.toggle('open');
         }
 
-        // Check if Next.js server is running
+        // Initialize on page load
         window.addEventListener('load', function() {
             const iframe = document.getElementById('calculatorFrame');
+            const urlDisplay = document.getElementById('currentUrl');
+            
+            // Load default provider
+            iframe.src = BASE_URL;
+            urlDisplay.textContent = `Current URL: ${BASE_URL}`;
+            
+            // Populate direct links
+            const directLinksList = document.getElementById('directLinksList');
+            const links = [
+                { url: BASE_URL, text: 'Default Calculator' },
+                { url: `${BASE_URL}?providerId=1`, text: 'ABC Childcare (Provider ID: 1)' },
+                { url: `${BASE_URL}?providerId=2`, text: 'XYZ Early Learning (Provider ID: 2)' },
+                { url: `${BASE_URL}?providerId=3`, text: 'Green Garden (Provider ID: 3)' }
+            ];
+            
+            directLinksList.innerHTML = links.map(link => 
+                `<li style="margin: 8px 0;"><a href="${link.url}" target="_blank" style="color: #2563eb; text-decoration: none;">${link.text}</a></li>`
+            ).join('');
+            
+            // Populate embed code with BASE_URL
+            const embedCodeDisplay = document.getElementById('embedCodeDisplay');
+            if (embedCodeDisplay) {
+                embedCodeDisplay.innerHTML = `&lt;iframe 
+    src="${BASE_URL}?providerId=YOUR_PROVIDER_ID" 
+    width="100%" 
+    height="600" 
+    frameborder="0"
+    title="CCS Calculator"&gt;
+&lt;/iframe&gt;`;
+            }
+            
             iframe.onerror = function() {
-                alert('❌ Next.js server is not running!\n\nPlease run: cd ccs-calculator-white-label && npm run dev');
+                if (BASE_URL.includes('localhost')) {
+                    alert('❌ Next.js server is not running!\n\nPlease run: cd white_label_demo && npm run dev');
+                }
             };
         });
 
